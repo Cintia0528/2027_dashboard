@@ -175,11 +175,11 @@ elif page == "Finances":
             column_config={"Amount": st.column_config.NumberColumn(format="%.2f", min_value=0)}
         )
 
-    if st.button("Save expenses", key=f"save_expenses_{key_suffix}"):
-        persist_editor(fixed_key, fixed_edit_monthly)
-        persist_editor(variable_key, variable_edit_monthly)
-        persist_editor(six_month_key, six_month_edit)
-        st.success("Expenses saved.")
+        if st.button("Save expenses", key=f"save_expenses_{key_suffix}"):
+            persist_editor(fixed_key, fixed_edit_monthly)
+            persist_editor(variable_key, variable_edit_monthly)
+            persist_editor(six_month_key, six_month_edit)
+            st.success("Expenses saved.")
 
 elif page == "Reading":
     st.header("Reading list")
