@@ -53,6 +53,13 @@ def init(key, default):
 def persist_editor(key, frame):
     save_df(key, frame)
 
+def sort_reading_list(frame):
+    return frame.sort_values(
+        ["Category", "Book title"],
+        key=lambda column: column.fillna("").astype(str).str.casefold(),
+        kind="stable",
+    ).reset_index(drop=True)
+
 st.title("2027 Personal Dashboard")
 
 pages = [
@@ -176,12 +183,12 @@ elif page == "Finances":
 
 elif page == "Reading":
     st.header("Reading list")
-    books = df_load("books", ["Book title","Category", "Read"])
+    books = sort_reading_list(df_load("books", ["Book title","Category", "Read"]))
     edited = st.data_editor(books, num_rows="dynamic", use_container_width=True, key="books_editor",
                             column_config={"Read": st.column_config.CheckboxColumn()
                             })
     if st.button("Save reading list"):
-        persist_editor("books", edited)
+        persist_editor("books", sort_reading_list(edited))
         st.success("Reading list saved.")
 
 elif page == "Digital detox & hobbies":
