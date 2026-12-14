@@ -60,7 +60,6 @@ pages = [
     "Digital detox & hobbies", "Runs & races", "Nutrition", "Languages"
 ]
 page = st.sidebar.radio("Modules", pages)
-st.sidebar.caption("Fitness training stays in Hevy.")
 st.sidebar.divider()
 st.sidebar.caption("Local data file: `2027_dashboard.db`")
 
