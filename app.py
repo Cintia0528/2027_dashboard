@@ -86,7 +86,13 @@ if page == "Personal development":
                         else:
                             iso = date(year, month, day).isoformat()
                             checked = iso in completed
-                            new = col.checkbox(str(day), value=checked, key=f"pd_{iso}", help=iso)
+                            col.markdown(f"**{day}**")
+                            new = col.checkbox(
+                                str(day),
+                                value=checked,
+                                key=f"pd_{iso}",
+                                label_visibility="collapsed",
+                            )
                             if new:
                                 completed.add(iso)
                             else:
