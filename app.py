@@ -176,7 +176,7 @@ elif page == "Finances":
 
 elif page == "Reading":
     st.header("Reading list")
-    books = df_load("books", ["Book title","Author","Category", "Read"])
+    books = df_load("books", ["Book title","Category", "Read"])
     edited = st.data_editor(books, num_rows="dynamic", use_container_width=True, key="books_editor",
                             column_config={"Read": st.column_config.CheckboxColumn()
                             })
