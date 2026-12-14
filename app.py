@@ -54,7 +54,6 @@ def persist_editor(key, frame):
     save_df(key, frame)
 
 st.title("2027 Personal Dashboard")
-st.caption("A simple place to keep your 2027 personal systems. Your data is saved locally in a SQLite database beside this app.")
 
 pages = [
     "Personal development", "Finances", "Reading",
@@ -67,7 +66,6 @@ st.sidebar.caption("Local data file: `2027_dashboard.db`")
 
 if page == "Personal development":
     st.header("Personal development")
-    st.write("Complete any personal-development activity on a day to tick that date. Shadow work, vision board work, reading and other resources all count.")
     year = 2027
     completed = set(load("personal_days", []))
     months = st.columns(3)
@@ -96,7 +94,6 @@ if page == "Personal development":
     save("personal_days", sorted(completed))
     st.divider()
     st.subheader("Resources")
-    st.caption("Books, workbooks, exercises, videos and anything else you want to explore.")
     resources = df_load("personal_resources", ["Resource", "Type", "Status", "Notes"])
     edited = st.data_editor(resources, num_rows="dynamic", use_container_width=True, key="pd_resources",
                             column_config={
@@ -109,7 +106,6 @@ if page == "Personal development":
 
 elif page == "Finances":
     st.header("Finances")
-    st.caption("Monthly income and expense planning. Enter amounts in your chosen currency; keep currencies consistent within a month.")
     month_names = list(calendar.month_name)[1:]
     selected_month = st.selectbox("Month", month_names, index=0, key="finance_month")
     month_idx = month_names.index(selected_month) + 1
@@ -175,7 +171,6 @@ elif page == "Finances":
 
 elif page == "Reading":
     st.header("Reading list")
-    st.caption("Add books, classify them and tick them when finished.")
     books = df_load("books", ["Book title", "Category", "Read"])
     edited = st.data_editor(books, num_rows="dynamic", use_container_width=True, key="books_editor",
                             column_config={
@@ -188,7 +183,6 @@ elif page == "Reading":
 
 elif page == "Digital detox & hobbies":
     st.header("Digital detox & hobbies")
-    st.caption("An idea bank for activities to do instead of scrolling. No targets or tracking.")
     hobbies = df_load("hobbies", ["Hobby / activity", "Estimated budget", "Comments"])
     edited = st.data_editor(hobbies, num_rows="dynamic", use_container_width=True, key="hobbies_editor",
                             column_config={"Estimated budget": st.column_config.TextColumn(help="Enter an amount and currency, e.g. 8,000 HUF or 20 EUR.")})
@@ -198,7 +192,6 @@ elif page == "Digital detox & hobbies":
 
 elif page == "Runs & races":
     st.header("Runs & races")
-    st.caption("Race calendar and athletic goals. Add your existing events and update registration/payment/completion status.")
     races = df_load("races", ["Month", "Event", "Date", "Type", "Link", "Cost", "Comment", "Location", "Paid", "Done"])
     edited = st.data_editor(races, num_rows="dynamic", use_container_width=True, key="races_editor",
                             column_config={
@@ -245,10 +238,8 @@ elif page == "Nutrition":
         ("21:00", "Evening meal")
     ]
     st.table(pd.DataFrame(meal_data, columns=["Time", "Meal"]))
-    st.caption("These are preferred meal-time anchors, not mandatory alarms or restrictions.")
     st.divider()
     st.subheader("Food structure & seasonal calendar")
-    st.caption("Seasonality is based on typical Hungarian / Central European availability. Exact availability varies by weather and supplier.")
     seasons = {
         "Spring": {
             "Vegetables": "Asparagus, radishes, spinach, lettuce, spring onions, sorrel, kohlrabi.",
@@ -281,7 +272,6 @@ elif page == "Nutrition":
     st.write("Olive oil, avocado, olives, nuts and seeds.")
     st.divider()
     st.subheader("My seasonal food additions")
-    st.caption("Add foods you discover or want to remember. Choose a season and category.")
     seasonal_custom = df_load("seasonal_custom", ["Season", "Category", "Food", "Notes"])
     custom_edit = st.data_editor(seasonal_custom, num_rows="dynamic", use_container_width=True, key="seasonal_custom_editor",
                                  column_config={
