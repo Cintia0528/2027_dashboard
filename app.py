@@ -336,7 +336,7 @@ elif page == "Languages":
         st.success("Spanish weekly checklist saved.")
     st.divider()
     st.subheader("French")
-    st.markdown("**Status:** Upcoming  \n**Planned commitment:** 1 hour daily  \n**Approach:** Reuse the four-skill method: listening, reading, speaking and writing. Activate when French becomes your primary language project.")
+    st.markdown("**Status:** Upcoming  \n**Planned commitment:** 90min daily  \n**Approach:** Reuse the four-skill method: listening, reading, speaking and writing. Activate when French becomes your primary language project.")
     french = df_load("french_resources", ["Resource", "Type", "Status", "Notes"])
     fr_edit = st.data_editor(french, num_rows="dynamic", use_container_width=True, key="french_resources_editor",
                              column_config={
