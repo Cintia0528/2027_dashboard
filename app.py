@@ -2,7 +2,7 @@ import streamlit as st
 import sqlite3
 import json
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 import pandas as pd
 
@@ -63,14 +63,93 @@ def sort_reading_list(frame):
 st.title("2027 Personal Dashboard")
 
 pages = [
-    "Personal development", "Finances", "Reading",
+    "Weekly Overview", "Personal development", "Finances", "Reading",
     "Digital detox & hobbies", "Runs & races", "Nutrition", "Languages"
 ]
 page = st.sidebar.radio("Modules", pages)
 st.sidebar.divider()
 st.sidebar.caption("Local data file: `2027_dashboard.db`")
 
-if page == "Personal development":
+if page == "Weekly Overview":
+    st.header("Weekly Overview")
+    st.caption("Plan activities in 30-minute blocks from 06:00 to 22:00.")
+
+    weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    saved_dates = load("weekly_overview_dates", [])
+    try:
+        default_dates = [date.fromisoformat(value) for value in saved_dates]
+        if len(default_dates) != 7:
+            raise ValueError("Expected seven dates")
+    except (TypeError, ValueError):
+        today = date.today()
+        monday = today - timedelta(days=today.weekday())
+        default_dates = [monday + timedelta(days=offset) for offset in range(7)]
+
+    date_columns = st.columns(7)
+    selected_dates = []
+    for index, (column, weekday) in enumerate(zip(date_columns, weekdays)):
+        with column:
+            st.caption(weekday)
+            selected_dates.append(
+                st.date_input(
+                    "Date",
+                    value=default_dates[index],
+                    key=f"weekly_overview_date_{index}",
+                    label_visibility="collapsed",
+                )
+            )
+
+    if len(set(selected_dates)) != len(selected_dates):
+        st.warning("Choose a different date for each day of the week.")
+
+    time_slots = [
+        f"{hour:02d}:{minute:02d}"
+        for hour in range(6, 22)
+        for minute in (0, 30)
+    ]
+    activities = ["Lift", "Run", "Cooking", "Chores", "Spanish", "Work", "Meals"]
+    schedule = load("weekly_overview_schedule", {})
+    plan = {"Time": time_slots}
+    for weekday, selected_date in zip(weekdays, selected_dates):
+        day_plan = schedule.get(selected_date.isoformat(), {})
+        plan[weekday] = [day_plan.get(slot, "") for slot in time_slots]
+
+    editor_key = "weekly_overview_plan_" + "_".join(
+        selected_date.isoformat() for selected_date in selected_dates
+    )
+    edited_plan = st.data_editor(
+        pd.DataFrame(plan),
+        column_config={
+            weekday: st.column_config.SelectboxColumn(
+                options=["", *activities],
+                help="Select an activity for this 30-minute slot.",
+            )
+            for weekday in weekdays
+        },
+        disabled=["Time"],
+        hide_index=True,
+        num_rows="fixed",
+        use_container_width=True,
+        height=800,
+        key=editor_key,
+    )
+
+    if st.button("Save weekly plan", key="save_weekly_overview"):
+        if len(set(selected_dates)) != len(selected_dates):
+            st.error("Choose a different date for each day before saving.")
+        else:
+            schedule = load("weekly_overview_schedule", {})
+            for weekday, selected_date in zip(weekdays, selected_dates):
+                schedule[selected_date.isoformat()] = {
+                    slot: activity
+                    for slot, activity in zip(time_slots, edited_plan[weekday])
+                    if isinstance(activity, str) and activity in activities
+                }
+            save("weekly_overview_dates", [selected_date.isoformat() for selected_date in selected_dates])
+            save("weekly_overview_schedule", schedule)
+            st.success("Weekly plan saved.")
+
+elif page == "Personal development":
     st.header("Personal development")
     year = 2027
     completed = set(load("personal_days", []))
