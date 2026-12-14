@@ -72,7 +72,11 @@ st.sidebar.caption("Local data file: `2027_dashboard.db`")
 
 if page == "Weekly Overview":
     st.header("Weekly Overview")
-    st.caption("Plan activities in 30-minute blocks from 06:00 to 22:00.")
+    st.caption(
+        "Plan activities in 30-minute blocks from 06:00 to 22:00. "
+        "Suggested activities: Lift, Run, Cooking, Chores, Spanish, Work, Meals. "
+        "You can enter any text."
+    )
 
     weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     saved_dates = load("weekly_overview_dates", [])
@@ -107,7 +111,6 @@ if page == "Weekly Overview":
         for hour in range(6, 22)
         for minute in (0, 30)
     ]
-    activities = ["Lift", "Run", "Cooking", "Chores", "Spanish", "Work", "Meals"]
     schedule = load("weekly_overview_schedule", {})
     plan = {"Time": time_slots}
     for weekday, selected_date in zip(weekdays, selected_dates):
@@ -120,9 +123,8 @@ if page == "Weekly Overview":
     edited_plan = st.data_editor(
         pd.DataFrame(plan),
         column_config={
-            weekday: st.column_config.SelectboxColumn(
-                options=["", *activities],
-                help="Select an activity for this 30-minute slot.",
+            weekday: st.column_config.TextColumn(
+                help="Enter any activity. Suggested: Lift, Run, Cooking, Chores, Spanish, Work, Meals.",
             )
             for weekday in weekdays
         },
@@ -141,9 +143,9 @@ if page == "Weekly Overview":
             schedule = load("weekly_overview_schedule", {})
             for weekday, selected_date in zip(weekdays, selected_dates):
                 schedule[selected_date.isoformat()] = {
-                    slot: activity
+                    slot: activity.strip()
                     for slot, activity in zip(time_slots, edited_plan[weekday])
-                    if isinstance(activity, str) and activity in activities
+                    if isinstance(activity, str) and activity.strip()
                 }
             save("weekly_overview_dates", [selected_date.isoformat() for selected_date in selected_dates])
             save("weekly_overview_schedule", schedule)
